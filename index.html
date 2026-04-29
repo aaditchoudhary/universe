@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notepad of the Universe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-default">
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <nav class="taskbar" aria-label="modes">
+    <button class="mode-btn" data-mode="default" title="white — universe view"></button>
+    <button class="mode-btn" data-mode="red" title="red — see what fell and what burned"></button>
+  </nav>
+
+  <button class="clear-btn" id="clear-btn" title="clear all (beta)" aria-label="Clear all">✕</button>
+
+  <div class="goals" id="goals"></div>
+
+  <form class="entry" id="entry-form" autocomplete="off">
+    <input type="text" id="target-year" placeholder="> by when? (e.g. 2027)" maxlength="40">
+    <textarea id="goal-text" placeholder="> speak it into existence..." rows="2" required></textarea>
+    <button type="submit">COMMIT TO UNIVERSE</button>
+  </form>
+
+  <div class="popup hidden" id="star-popup">
+    <button class="popup-close" id="popup-close" aria-label="Close">✕</button>
+    <div class="popup-meta" id="popup-meta"></div>
+    <div class="popup-text" id="popup-text"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
