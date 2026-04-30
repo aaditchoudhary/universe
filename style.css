@@ -5,6 +5,7 @@
   --purple: #b14cff;
   --purple-dim: #4a0a6a;
   --purple-glow: #d080ff;
+  --gold: #ffd5a3;
   --mono: 'Courier New', 'Consolas', 'Menlo', monospace;
 }
 
@@ -20,11 +21,57 @@ html, body {
 
 body { position: relative; }
 
-/* ============ SKY ============ */
-.sky {
+/* ethereal vignette — softly darkens the periphery, focusing the eye */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 80% at 50% 55%,
+      transparent 30%,
+      rgba(0, 0, 0, 0.20) 75%,
+      rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* faint nebula clouds — ambient cosmic atmosphere */
+.nebula {
   position: fixed;
   inset: 0;
   z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 38% at 15% 22%, rgba(95, 35, 145, 0.30) 0%, transparent 60%),
+    radial-gradient(ellipse 65% 48% at 85% 78%, rgba(20, 75, 155, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 50% at 50% 50%, rgba(180, 60, 120, 0.13) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 30% at 30% 80%, rgba(110, 35, 110, 0.15) 0%, transparent 65%),
+    radial-gradient(ellipse 38% 28% at 75% 25%, rgba(45, 90, 145, 0.13) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 40% at 50% 100%, rgba(15, 25, 55, 0.5) 0%, transparent 70%);
+  filter: blur(40px);
+  animation: nebula-drift 240s ease-in-out infinite;
+}
+
+@keyframes nebula-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(0.5%, -0.7%) scale(1.02); }
+}
+
+/* milky way canvas — sits between nebula and atmosphere stars */
+.milky-way {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* atmosphere stars layer */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
   pointer-events: none;
   overflow: hidden;
 }
@@ -34,7 +81,8 @@ body { position: relative; }
   border-radius: 50%;
   background: #fff;
   color: #fff;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: grab;
   width: var(--size, 2px);
   height: var(--size, 2px);
   box-shadow: 0 0 var(--glow, 4px) currentColor;
@@ -46,46 +94,35 @@ body { position: relative; }
     height 2.5s ease-out,
     opacity 0.5s ease-out;
 }
+.star:active { cursor: grabbing; }
 
 @keyframes twinkle {
   0%, 100% { opacity: 0.25; transform: scale(0.85); }
   50%      { opacity: 1;    transform: scale(1.15); }
 }
 
-.star.s1 { --size: 1px; --glow: 2px; }
-.star.s2 { --size: 2px; --glow: 4px; }
-.star.s3 { --size: 3px; --glow: 7px; }
-.star.s4 { --size: 4px; --glow: 11px; }
+.star.s1 { --size: 2px; --glow: 3px; }
+.star.s2 { --size: 3px; --glow: 6px; }
+.star.s3 { --size: 4px; --glow: 10px; }
+.star.s4 {
+  --size: 5px;
+  --glow: 14px;
+  box-shadow:
+    0 0 8px currentColor,
+    0 0 18px currentColor,
+    0 9px 7px -3px currentColor,
+    0 -9px 7px -3px currentColor,
+    9px 0 7px -3px currentColor,
+    -9px 0 7px -3px currentColor;
+}
 
-/* DEFAULT (white) MODE: every star — atmosphere or cooled goal-star — looks white */
+/* default (white) mode: cooled goal stars look white */
 body.mode-default .star.goal-star:not(.cooling) {
   background: #fff !important;
   color: #fff !important;
 }
 
-/* RED MODE: red-stars + purple-stars are vivid + bigger; atmosphere fades */
-body.mode-red .star.atmosphere { opacity: 0.18 !important; }
-
-body.mode-red .star.goal-star {
-  width: calc(var(--size, 2px) * 1.6);
-  height: calc(var(--size, 2px) * 1.6);
-  pointer-events: auto;
-  cursor: pointer;
-}
-body.mode-red .star.goal-star.red-star {
-  background: var(--red) !important;
-  color: var(--red) !important;
-  box-shadow: 0 0 10px var(--red), 0 0 22px var(--red), 0 0 40px var(--red-dim) !important;
-  z-index: 4;
-}
-body.mode-red .star.goal-star.purple-star {
-  background: var(--purple) !important;
-  color: var(--purple) !important;
-  box-shadow: 0 0 10px var(--purple), 0 0 22px var(--purple), 0 0 40px var(--purple-dim) !important;
-  z-index: 4;
-}
-
-/* burning phase: cooling class gives a fresh star its bright color & pulsing glow */
+/* fresh deletion/completion: brightly colored, then transitions to white */
 .star.goal-star.cooling.red-star {
   background: var(--red) !important;
   color: var(--red) !important;
@@ -106,6 +143,119 @@ body.mode-red .star.goal-star.purple-star {
 @keyframes burn-pulse {
   0%, 100% { transform: scale(1);   opacity: 0.85; }
   50%      { transform: scale(1.4); opacity: 1; }
+}
+
+/* RED MODE: red + purple stars vivid + bigger; everything else fades */
+body.mode-red .star.atmosphere { opacity: 0.18 !important; }
+body.mode-red .milky-way       { opacity: 0.12; }
+body.mode-red .nebula          { opacity: 0.30; }
+body.mode-red .goals           { display: none; }
+
+body.mode-red .star.goal-star {
+  width: 16px !important;
+  height: 16px !important;
+  pointer-events: auto;
+  cursor: pointer;
+}
+body.mode-red .star.goal-star.red-star {
+  background: #ff5050 !important;
+  color: var(--red) !important;
+  box-shadow:
+    0 0 16px var(--red),
+    0 0 36px var(--red),
+    0 0 64px var(--red-dim),
+    0 0 96px var(--red-dim) !important;
+  filter: brightness(1.6) saturate(1.15);
+  z-index: 4;
+}
+body.mode-red .star.goal-star.purple-star {
+  background: #c060ff !important;
+  color: var(--purple) !important;
+  box-shadow:
+    0 0 16px var(--purple),
+    0 0 36px var(--purple),
+    0 0 64px var(--purple-dim),
+    0 0 96px var(--purple-dim) !important;
+  filter: brightness(1.6) saturate(1.15);
+  z-index: 4;
+}
+
+/* ============ SIDEBAR (slider, now horizontal at the bottom next to form) ============ */
+.sidebar {
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  padding: 0.5rem 1rem;
+  color: #fff;
+  font-family: var(--mono);
+  width: 100%;
+  max-width: 600px;
+}
+
+.sidebar .control {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.sidebar .control-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 6px rgba(255, 220, 160, 0.4);
+  white-space: nowrap;
+}
+
+.sidebar input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  background: transparent;
+  margin: 0;
+}
+.sidebar input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, rgba(255,255,255,0.15), rgba(255, 220, 160, 0.6));
+  border-radius: 1px;
+}
+.sidebar input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(255, 220, 160, 0.7);
+  margin-top: -6px;
+  cursor: pointer;
+  border: none;
+}
+.sidebar input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(to right, rgba(255,255,255,0.15), rgba(255, 220, 160, 0.6));
+}
+.sidebar input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(255, 220, 160, 0.7);
+  cursor: pointer;
+}
+
+.sidebar .control-value {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  opacity: 0.75;
+  text-align: right;
+  min-width: 42px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* ============ TASKBAR ============ */
@@ -135,7 +285,6 @@ body.mode-red .star.goal-star.purple-star {
   transition: all 0.25s;
   padding: 0;
 }
-
 .mode-btn[data-mode="default"] { background: #fff; box-shadow: 0 0 6px rgba(255,255,255,0.4); }
 .mode-btn[data-mode="red"]     { background: var(--red); box-shadow: 0 0 6px var(--red-dim); }
 
@@ -167,11 +316,11 @@ body.mode-red .star.goal-star.purple-star {
   box-shadow: 0 0 10px var(--red-dim);
 }
 
-/* ============ GOALS — floating, zero-gravity ============ */
+/* ============ FLOATING GOALS ============ */
 .goals {
   position: fixed;
-  inset: 0 0 220px 0;
-  z-index: 2;
+  inset: 0 0 240px 0;
+  z-index: 3;
   pointer-events: none;
   overflow: visible;
 }
@@ -179,14 +328,105 @@ body.mode-red .star.goal-star.purple-star {
 .goal {
   position: absolute;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: grab;
   user-select: none;
-  max-width: 360px;
-  padding: 0.6rem 0.9rem 1.4rem;
+  width: 32px;
+  height: 32px;
   text-align: center;
   animation: float var(--dur, 40s) ease-in-out infinite,
              fade-in 0.6s ease-out;
   will-change: transform;
+  touch-action: none;
+}
+.goal.dragging { cursor: grabbing; animation: none !important; z-index: 6; }
+
+/* the yellow-amber star-dot itself */
+.goal-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff080;
+  color: #ffd633;
+  box-shadow:
+    0 0 6px  currentColor,
+    0 0 14px currentColor,
+    0 0 28px rgba(255, 200, 50, 0.55);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease-out, box-shadow 0.3s ease-out, background 0.4s, color 0.4s;
+  pointer-events: none;
+  animation: goal-twinkle var(--td, 3s) ease-in-out infinite;
+  animation-delay: var(--td-delay, 0s);
+}
+@keyframes goal-twinkle {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1;    }
+}
+.goal:hover .goal-dot {
+  transform: translate(-50%, -50%) scale(1.6);
+  opacity: 1 !important;
+  animation: none;
+}
+.goal.dragging .goal-dot { animation: none; opacity: 1 !important; }
+
+/* hover tooltip */
+.goal-content {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.88);
+  border: 1px solid rgba(255, 200, 80, 0.4);
+  border-radius: 4px;
+  padding: 0.55rem 0.9rem;
+  min-width: 180px;
+  max-width: 320px;
+  width: max-content;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+  white-space: normal;
+  word-wrap: break-word;
+}
+.goal:hover .goal-content,
+.goal.dragging .goal-content,
+.goal.holding .goal-content { opacity: 1; }
+
+.goal-content .meta {
+  font-size: 0.6rem;
+  color: rgba(255, 220, 130, 0.55);
+  letter-spacing: 0.15em;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+}
+
+.goal-content .text {
+  color: #fff080;
+  text-shadow:
+    0 0 6px  #ffe14a,
+    0 0 14px rgba(255, 200, 50, 0.55);
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+
+/* long-press → red glow on the dot */
+.goal.holding .goal-dot {
+  background: var(--red-glow);
+  color: var(--red);
+  box-shadow:
+    0 0 8px  var(--red),
+    0 0 18px var(--red),
+    0 0 32px var(--red-dim);
+}
+.goal.holding .goal-content .text {
+  color: var(--red-glow);
+  text-shadow: 0 0 8px var(--red), 0 0 22px var(--red);
 }
 
 @keyframes float {
@@ -206,47 +446,20 @@ body.mode-red .star.goal-star.purple-star {
   to   { opacity: 1; }
 }
 
-.goal .meta {
-  font-size: 0.62rem;
-  color: rgba(255,255,255,0.35);
-  letter-spacing: 0.15em;
-  margin-bottom: 0.3rem;
-  text-transform: uppercase;
-}
-
-.goal .text {
-  color: #fff;
-  text-shadow: 0 0 6px #fff, 0 0 16px rgba(255,255,255,0.55);
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  font-size: clamp(1rem, 2vw, 1.3rem);
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-  font-weight: bold;
-  transition: color 0.4s, text-shadow 0.4s;
-}
-
 .goal .hold-progress {
   position: absolute;
-  left: 10%;
-  bottom: 6px;
+  left: 50%;
+  bottom: -10px;
   height: 2px;
-  background: var(--red);
   width: 0;
+  background: var(--red);
   box-shadow: 0 0 8px var(--red);
+  transform: translateX(-50%);
   transition: width 5s linear;
 }
-.goal.holding .hold-progress { width: 80%; }
-.goal.holding .text {
-  color: var(--red-glow);
-  text-shadow: 0 0 8px var(--red), 0 0 22px var(--red);
-}
+.goal.holding .hold-progress { width: 36px; }
 
-/* hide active goals in red mode */
-body.mode-red .goals { display: none; }
-body.mode-red .entry { display: none; }
-
-/* ============ GHOST (flying text → star) ============ */
+/* ============ GHOST (text → star animation) ============ */
 .ghost {
   position: fixed;
   z-index: 8;
@@ -307,20 +520,34 @@ body.mode-red .entry { display: none; }
 .ghost-deleted   { animation: ghost-fly-deleted   1.3s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards; }
 .ghost-completed { animation: ghost-fly-completed 1.3s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards; }
 
-/* ============ ENTRY FORM (anchored bottom) ============ */
-.entry {
+/* ============ BOTTOM BAR (form + slider stacked) ============ */
+.bottom-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 5;
-  padding: 2rem 1rem 1.6rem;
+  padding: 1.8rem 1rem 1rem;
   background: linear-gradient(to top, rgba(0,0,0,0.95) 40%, rgba(0,0,0,0.5) 80%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* form is now a static child of .bottom-bar */
+.entry {
+  width: 100%;
+  max-width: 600px;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
   align-items: center;
+  background: transparent;
+  padding: 0;
 }
+
+body.mode-red .bottom-bar { display: none; }
 
 .entry input,
 .entry textarea {
@@ -338,7 +565,6 @@ body.mode-red .entry { display: none; }
   text-align: center;
   text-shadow: 0 0 6px rgba(255,255,255,0.4);
 }
-
 .entry textarea { min-height: 60px; max-height: 140px; resize: vertical; }
 
 .entry input:focus,
@@ -390,7 +616,6 @@ body.mode-red .entry { display: none; }
   backdrop-filter: blur(8px);
   animation: popup-in 0.3s ease-out;
 }
-
 .popup.popup-red    { border-color: var(--red);    box-shadow: 0 0 28px var(--red-dim); }
 .popup.popup-purple { border-color: var(--purple); box-shadow: 0 0 28px var(--purple-dim); }
 
@@ -398,7 +623,6 @@ body.mode-red .entry { display: none; }
   from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
-
 .popup.hidden { display: none; }
 
 .popup-close {
@@ -420,13 +644,45 @@ body.mode-red .entry { display: none; }
   color: rgba(255,255,255,0.45);
   margin-bottom: 1rem;
 }
-
 .popup-text {
   font-size: 1.1rem;
   color: #fff;
   text-shadow: 0 0 6px rgba(255,255,255,0.4);
   line-height: 1.5;
 }
-
 .popup.popup-red    .popup-text { color: var(--red-glow);    text-shadow: 0 0 6px var(--red); }
 .popup.popup-purple .popup-text { color: var(--purple-glow); text-shadow: 0 0 6px var(--purple); }
+
+/* ============ SHOOTING STAR ============ */
+.shooting-star {
+  position: fixed;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ss-color, #fff);
+  color: var(--ss-color, #fff);
+  box-shadow:
+    0 0 6px currentColor,
+    0 0 14px currentColor,
+    0 0 28px rgba(255,255,255,0.4);
+  pointer-events: none;
+  z-index: 7;
+  transform-origin: center;
+  animation: streak var(--ss-time, 800ms) linear forwards;
+}
+.shooting-star::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 50%;
+  width: var(--ss-tail, 110px);
+  height: 2px;
+  background: linear-gradient(to right, transparent, currentColor 90%);
+  transform: translateY(-50%);
+  filter: blur(0.4px);
+  border-radius: 1px;
+}
+@keyframes streak {
+  0%   { transform: translate(0, 0) rotate(var(--ss-angle, 0deg)); opacity: 1; }
+  100% { transform: translate(var(--ss-dx, 0), var(--ss-dy, 0)) rotate(var(--ss-angle, 0deg)); opacity: 1; }
+}
